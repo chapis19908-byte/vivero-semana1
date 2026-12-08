@@ -1,0 +1,57 @@
+# ===== Entornos virtuales =====
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# ===== IDE: PyCharm / JetBrains =====
+.idea/
+*.iml
+out/
+
+# ===== IDE: VS Code =====
+.vscode/
+
+# ===== Claude Code (configuración local) =====
+.claude/settings.local.json
+
+# ===== Python: bytecode y caché =====
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===== Empaquetado =====
+build/
+dist/
+*.egg-info/
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+
+# ===== Variables de entorno y secretos =====
+.env
+.env.*
+!.env.example
+
+# ===== Logs =====
+*.log
+
+# ===== Sistema operativo: Windows =====
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ===== Sistema operativo: macOS =====
+.DS_Store
+._*
+
+# ===== Sistema operativo: Linux =====
+*~
+.directory
