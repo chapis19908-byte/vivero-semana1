@@ -57,3 +57,38 @@ mortalidad=(bajas_totales/totalproduccion)*100
 print(f"Mortalidad: {mortalidad:.2f}")
 print(f"Supervivencia: {supervivencia:.2f}")
 
+print("Total de planta por especie:")
+
+conteo_especies = {}
+
+for lote in lotes:
+    especie = lote["especie"]
+
+    if especie in conteo_especies:
+        conteo_especies[especie] += 1
+    else:
+        conteo_especies[especie] = 1
+
+for especie, cantidad in conteo_especies.items():
+    print(f"{especie}: {cantidad} lotes")
+
+bajo_5000 = {lote["codigo"]: lote["produccion_inicial"] for lote in lotes if lote["produccion_inicial"] < 5000}
+print("lotes por debajo de 5,000:", bajo_5000)
+
+# clasificacion por tamaño; grande >8000, mediano 5,000 a 7,999, chico <5000
+conteo_tam_lotes = {"Grande":0, "Mediano":0, "Pequeño":0} #inicializa un diccionario [clave:valor]
+
+print(conteo_tam_lotes)
+for lote in lotes:
+    produccion = lote["produccion_inicial"]
+    if produccion > 8000:
+        conteo_tam_lotes["Grande"] += 1
+    elif produccion >= 5000:
+        conteo_tam_lotes["Mediano"] += 1
+    else:
+        conteo_tam_lotes["Pequeño"] += 1
+print("tamaños", conteo_tam_lotes)
+
+#recupera todos los codigos que cumplen la condicion produccion inical >8000 y contenedor = tubete
+tubeteygrande = {lote["codigo"] for lote in lotes if lote["produccion_inicial"] >8000 and lote["contenedor"]=="tubete" }
+print(tubeteygrande)
