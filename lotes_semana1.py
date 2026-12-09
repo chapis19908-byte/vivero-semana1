@@ -19,76 +19,103 @@ lotes = [
     {"codigo": "TEC-2026-003", "especie": "Teca", "fecha_produccion": "2026-06-18", "produccion_inicial": 5100, "contenedor": "charola", "bajas": 130},
 ]
 
+UMBRAL_GRANDE = 8000 #constantes globales
+UMBRAL_MEDIANO = 5000
+
+def obtener_especies(lotes):
+    """Obtiene los nombres de las especies unicas de lotes"""
+    especies = set()  # recuperar los valores unicos de especies
+    for lote in lotes:
+        especies.add(lote["especie"])  # guardar cada valor de especie hasta finalizar
+    return sorted(especies)
+
+def obtener_contenedores(lotes):
+    """Obtiene los diferentes tipos de contedores en vivero"""
+    contenedores = set()
+    for lote in lotes:
+        contenedores.add(lote["contenedor"])
+    return sorted(contenedores)
+
+def total_plantas(lotes):
+    """Obtiene el total de producción"""
+    total_produccion = 0
+    for lote in lotes:
+        total_produccion += lote["produccion_inicial"]
+    return total_produccion
+
+def total_bajas_planta(lotes):
+    """Obtiene el total de bajas de planta"""
+    total_bajas = 0
+    for lote in lotes:
+        total_bajas += lote["bajas"]
+    return total_bajas
+
+def mortalidad_global(lotes):
+    """Obtiene el total de mortalidad"""
+    mortalidad = round((total_bajas_planta(lotes)/total_plantas(lotes))*100,2)
+    return mortalidad
+
+def contar_por_especies (lotes):
+    """Obtiene cuantos codigos hay por especie"""
+    conteo_especies = {}
+
+    for lote in lotes:
+        especie = lote["especie"]
+
+        if especie in conteo_especies:
+            conteo_especies[especie] += 1
+        else:
+            conteo_especies[especie] = 1
+
+    return conteo_especies
 
 
-print("Datos del primer lote:", lotes[0])
-print("Datos del ultimo lote:", lotes[-1])
+def lotes_bajo (lotes):
+    """Obtiene los lotes con baja producción <5000"""
+    bajo_5000 = {lote["codigo"]: lote["produccion_inicial"] for lote in lotes if lote["produccion_inicial"] < UMBRAL_MEDIANO}
+    return bajo_5000
 
-especies = set() #recuperar los valores unicos de especies
-contenedores = set()
-for lote in lotes:
-    especies.add(lote["especie"]) #guardar cada valor de especie hasta finalizar
-    contenedores.add(lote["contenedor"])  # imprime la cantidad de contenedores
+def clasificar_por_tamano(produccion):
+    """Clasifica los tamaños de lotes"""
+    if produccion>= UMBRAL_GRANDE:
+        return "grande"
+    elif produccion >= UMBRAL_MEDIANO:
+        return "mediano"
+    return "pequeño"
 
-print("Especies disponibles en este lote:", sorted(especies)) #imprime cuales son las especies unicas en la lista-diccionario
+def contar_por_tamano(lotes):
+    """cuenta los lotes por tamaño"""
+    conteo = {"grande": 0, "mediano": 0, "pequeño": 0}
+    for lote in lotes:
+        tamano = clasificar_por_tamano(lote["produccion_inicial"])
+        conteo[tamano] += 1
+    return conteo
 
-print("Tipos de contenedores", sorted(contenedores))
-print(f"Total de contenedores: {len(contenedores)}")
+def lotes_grandes_con_tubete(lotes):
+    """Obtiene los lotes grandes con tubete"""
+    codigos = []
+    for lote in lotes:
+        if (lote["produccion_inicial"] >= UMBRAL_GRANDE and lote["contenedor"]== "tubete"):
+            codigos.append(lote["codigo"])
+    return codigos
 
 
-totalproduccion = 0 #declaro la variable inicial y su valor inicial
-bajas_totales = 0
-for lote in lotes:
-    totalproduccion += lote["produccion_inicial"] #va calculando el total de produccion
-    bajas_totales += lote["bajas"]
 
-plantasdisponibles=totalproduccion-bajas_totales
+def imprimir_reportes(lotes):
+    """Imprime los reportes de lotes"""
+    print("Especies existentes en el vivero:", obtener_especies(lotes))
+    print("Contenedores existentes en el vivero:", obtener_contenedores(lotes))
+    print("Total de producción:", total_plantas(lotes))
+    print("Total de bajas de planta:", total_bajas_planta(lotes))
+    print ("Mortalidad global de lotes %:", mortalidad_global(lotes))
+    print("Cantidad de códigos por especie:", contar_por_especies(lotes))
+    print("Lotes pequeños", lotes_bajo(lotes))
+    print("clasificar por tamaño: ", contar_por_tamano(lotes))
+    print("lotes grandes y en tubetes: ", lotes_grandes_con_tubete(lotes))
 
-print(f"Total de especies: {len(especies)}") #imprime la cantidad total de especies
-print("cantidad de lotes en el diccionario:", len(lotes))
-print(f"Total produccion: {totalproduccion}")
-print(f"Total bajas: {bajas_totales}")
-print("Plantas disponibles: ", plantasdisponibles)
-
-#Indicadores (supervivencia y mortalidad)
-supervivencia=(plantasdisponibles/totalproduccion)*100
-mortalidad=(bajas_totales/totalproduccion)*100
-
-print(f"Mortalidad: {mortalidad:.2f}")
-print(f"Supervivencia: {supervivencia:.2f}")
-
-print("Total de planta por especie:")
-
-conteo_especies = {}
-
-for lote in lotes:
-    especie = lote["especie"]
-
-    if especie in conteo_especies:
-        conteo_especies[especie] += 1
-    else:
-        conteo_especies[especie] = 1
-
-for especie, cantidad in conteo_especies.items():
-    print(f"{especie}: {cantidad} lotes")
-
-bajo_5000 = {lote["codigo"]: lote["produccion_inicial"] for lote in lotes if lote["produccion_inicial"] < 5000}
-print("lotes por debajo de 5,000:", bajo_5000)
-
-# clasificacion por tamaño; grande >8000, mediano 5,000 a 7,999, chico <5000
-conteo_tam_lotes = {"Grande":0, "Mediano":0, "Pequeño":0} #inicializa un diccionario [clave:valor]
-
-print(conteo_tam_lotes)
-for lote in lotes:
-    produccion = lote["produccion_inicial"]
-    if produccion > 8000:
-        conteo_tam_lotes["Grande"] += 1
-    elif produccion >= 5000:
-        conteo_tam_lotes["Mediano"] += 1
-    else:
-        conteo_tam_lotes["Pequeño"] += 1
-print("tamaños", conteo_tam_lotes)
-
-#recupera todos los codigos que cumplen la condicion produccion inical >8000 y contenedor = tubete
-tubeteygrande = {lote["codigo"] for lote in lotes if lote["produccion_inicial"] >8000 and lote["contenedor"]=="tubete" }
-print(tubeteygrande)
+if __name__ == "__main__":
+    assert clasificar_por_tamano(8000) == "grande"
+    assert clasificar_por_tamano(7999) == "mediano"
+    assert clasificar_por_tamano(5000) == "mediano"
+    assert clasificar_por_tamano(4999) == "pequeño"
+    imprimir_reportes(lotes)
