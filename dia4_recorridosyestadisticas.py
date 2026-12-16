@@ -64,9 +64,17 @@ def top3_entregas_mayores(entregas):
 def acumulado_progresivo(entregas):
     """acumulado progresivo"""
     acumulado = 0
-    for e in sorted(entregas, key=lambda e: e["fecha"], reverse=True):
+    for e in sorted(entregas, key=lambda e: e["fecha"]):
         acumulado += e["cantidad"]
     return (e["fecha"], acumulado)
+
+
+"""  funcion que calcula la produccion por mes, ordenada por mes
+    produccion_mes = {}
+    for l in lotes:
+        mes = l["fecha_produccion"][:7]
+        produccion_mes[mes] = produccion_mes.get(mes, 0) + l["produccion_inicial"]
+    return dict(sorted(produccion_mes.items()))"""
 
 def total_entregado_por_codigo(entregas):
     """funcion que calcula el total de entregas por codigo_lote"""

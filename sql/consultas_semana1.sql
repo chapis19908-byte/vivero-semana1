@@ -13,7 +13,7 @@ FROM lotes WHERE  bajas * 100.0 / produccion_inicial > 8; -- lotes con mortalida
 SELECT codigo FROM lotes WHERE fecha_produccion < '2026-03-01'; --codigos con fecha antes de marzo
 SELECT codigo,
 ROUND (bajas * 100/produccion_inicial,2) AS mortalidad
-FROM lotes WHERE bajas * 100.0 / produccion_inicial > 8; -- la division es entera y se truncan los decimales por lo que elimina un registro
+FROM lotes WHERE bajas * 100.0 / produccion_inicial > 8;
 
 -- Lotes en charola con más de 300 bajas
 SELECT codigo FROM lotes
@@ -68,9 +68,9 @@ FROM lotes;
 -- obtener especies
 SELECT especie FROM lotes GROUP BY especie;
 
--- lotes con produccion <= 5000
+-- lotes con produccion < 5000
 SELECT codigo, produccion_inicial FROM lotes
-WHERE produccion_inicial <= 5000
+WHERE produccion_inicial < 5000
 ORDER BY produccion_inicial ASC;
 
 -- Lotes >= 8000 y  con tubete
