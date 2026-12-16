@@ -1,9 +1,4 @@
--- Vivero Analytics - Semana 1
--- Tabla de prueba para practicar SQL (días 5 a 7).
--- Ejecútalo en DB Browser for SQLite: Nueva base de datos > pestaña "Ejecutar SQL" > pegar > Ejecutar.
-
-DROP TABLE IF EXISTS lotes;
-
+-- Crea la tabla lotes y carga los 12 lotes ficticios de la semana 1
 CREATE TABLE lotes (
     codigo             TEXT PRIMARY KEY,
     especie            TEXT NOT NULL,
@@ -13,7 +8,7 @@ CREATE TABLE lotes (
     bajas              INTEGER NOT NULL
 );
 
-INSERT INTO lotes (codigo, especie, fecha_produccion, produccion_inicial, contenedor, bajas) VALUES
+INSERT INTO lotes VALUES
 ('EUC-2026-001', 'Eucalipto', '2026-01-15', 12000, 'tubete', 540),
 ('EUC-2026-002', 'Eucalipto', '2026-02-03', 9800, 'tubete', 610),
 ('EUC-2026-003', 'Eucalipto', '2026-03-20', 4500, 'charola', 395),
@@ -26,6 +21,3 @@ INSERT INTO lotes (codigo, especie, fecha_produccion, produccion_inicial, conten
 ('ACA-2026-002', 'Acacia', '2026-04-25', 2900, 'charola', 340),
 ('EUC-2026-004', 'Eucalipto', '2026-06-08', 10500, 'tubete', 420),
 ('TEC-2026-003', 'Teca', '2026-06-18', 5100, 'charola', 130);
-
--- Prueba rápida: debe devolver 12
-SELECT COUNT(*) AS total_lotes FROM lotes;

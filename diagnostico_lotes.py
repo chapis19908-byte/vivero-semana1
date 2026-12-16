@@ -1,5 +1,7 @@
 from lotes_semana1 import lotes
 import statistics as st
+import io
+from contextlib import redirect_stdout
 
 UMBRAL_GRANDE = 8000  # constantes globales
 UMBRAL_MEDIANO = 5000
@@ -114,13 +116,13 @@ def estadisticas(lotes):
 
 
 def lote_mayor(lotes):
-    """Obtiene el lote (completo) con mayor producción"""
-    return max(lotes, key=lambda lote: lote["produccion_inicial"])
+    """Obtiene el lote (completo) con mayor producción; None si no hay lotes."""
+    return max(lotes, key=lambda lote: lote["produccion_inicial"], default=None)
 
 
 def lote_menor(lotes):
-    """Obtiene el lote (completo) con menor producción"""
-    return min(lotes, key=lambda lote: lote["produccion_inicial"])
+    """Obtiene el lote (completo) con menor producción; None si no hay lotes."""
+    return min(lotes, key=lambda lote: lote["produccion_inicial"], default=None)
 
 
 def agregar_mortalidad(lotes):
@@ -159,7 +161,7 @@ def imprimir_tabla_lotes(lotes):
     print("-" * 50)
     for l in agregar_mortalidad(lotes):
         print(f"{l['codigo']:<14}{l['especie']:<11}{l['produccion_inicial']:>9,}"
-              f"{l['bajas']:>7,}{l['mortalidad']:>9.2f}")
+              f"{l['bajas']:>7,}{formatear_numero(l['mortalidad'], '.2f'):>9}")
 
 
 def estadisticas_por_especie(lotes):
@@ -230,9 +232,15 @@ def imprimir_reportes(lotes):
     print("clasificar por tamaño: ", contar_por_tamano(lotes))
     print("lotes grandes y en tubetes: ", [l["codigo"] for l in lotes_grandes_con_tubete(lotes)])
     menor = lote_menor(lotes)
-    print("Lote con la producción inicial menor:", (menor["codigo"], menor["produccion_inicial"]))
+    if menor is None:
+        print("Lote con la producción inicial menor: sin lotes")
+    else:
+        print("Lote con la producción inicial menor:", (menor["codigo"], menor["produccion_inicial"]))
     mayor = lote_mayor(lotes)
-    print("Lote con la producción inicial mayor:", (mayor["codigo"], mayor["produccion_inicial"]))
+    if mayor is None:
+        print("Lote con la producción inicial mayor: sin lotes")
+    else:
+        print("Lote con la producción inicial mayor:", (mayor["codigo"], mayor["produccion_inicial"]))
     print("lotes con mortalidad > a 8%: ", {l["codigo"]: l["mortalidad"] for l in lotes_mortalidad_alta(lotes)})
     print("Top 3 mortalidad: ", [(l["codigo"], l["mortalidad"]) for l in top_mortalidad(lotes)])
     print("Produccion por mes: ", list(produccion_por_mes(lotes).items()))
@@ -253,6 +261,16 @@ if __name__ == "__main__":
     assert sum(r["produccion"] for r in resumen_por_especie(lotes).values()) == total_plantas(lotes)
     assert estadisticas_por_especie(lotes)["Acacia"]["mediana"] == 4250
     assert estadisticas_globales(lotes)["mortalidad"] == mortalidad_global(lotes)
+    assert lote_mayor([]) is None
+    assert lote_menor([]) is None
+    salida = io.StringIO()
+    with redirect_stdout(salida):  # lote con producción 0: imprime "-" en lugar de fallar
+        imprimir_tabla_lotes([{**lotes[0], "produccion_inicial": 0, "bajas": 0}])
+    assert salida.getvalue().rstrip().endswith("-")
+    salida = io.StringIO()
+    with redirect_stdout(salida):  # lista vacía: reporta "sin lotes" en lugar de fallar
+        imprimir_reportes([])
+    assert salida.getvalue().count("sin lotes") == 2
 
     imprimir_tabla_global(lotes)
     imprimir_tabla_lotes(lotes)

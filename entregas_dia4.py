@@ -1,7 +1,6 @@
 """
 Vivero Analytics - Semana 1, Día 4
 Entregas (salidas) simuladas de planta a predios.
-Importa esta lista desde tu ejercicio:  from entregas_dia4 import entregas
 """
 
 entregas = [
